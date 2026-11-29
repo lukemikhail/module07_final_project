@@ -1,0 +1,165 @@
+
+# database.py
+# Author: Luke Mikhail
+
+import sqlite3
+
+
+def query_all(db_file, sql, values=()):
+    """Run a SELECT and return every row as a dictionary."""
+    conn = sqlite3.connect(db_file)
+    conn.row_factory = sqlite3.Row
+    rows = conn.execute(sql, values).fetchall()
+    conn.close()
+    return [dict(row) for row in rows]
+
+
+def query_one(db_file, sql, values=()):
+    """Run a SELECT and return the first row as a dictionary, or None."""
+    rows = query_all(db_file, sql, values)
+    if rows == []:
+        return None
+    return rows[0]
+
+
+def change(db_file, sql, values=()):
+    """Run an INSERT or UPDATE, save it, and return the ID of the last row inserted."""
+    conn = sqlite3.connect(db_file)
+    cursor = conn.execute(sql, values)
+    conn.commit()
+    row_id = cursor.lastrowid
+    conn.close()
+    return row_id
+
+
+def create_tables(db_file):
+    """Create the tables and sample rows, unless they already exist."""
+    with open("schema.sql") as f:
+        script = f.read()
+    conn = sqlite3.connect(db_file)
+    conn.executescript(script)
+    conn.commit()
+    conn.close()
+
+
+def find_order(db_file, order_id):
+    """Find one order using its exact order ID."""
+    return query_one(
+        db_file,
+        "SELECT * FROM orders WHERE order_id = ?",
+        (order_id,),
+    )
+
+
+def find_product(db_file, name):
+    """Find one product using its exact name."""
+    return query_one(
+        db_file,
+        "SELECT * FROM products WHERE name = ?",
+        (name,),
+    )
+
+
+def product_names(db_file):
+    """Return all product names in lower case."""
+    rows = query_all(db_file, "SELECT name FROM products")
+    return [row["name"].lower() for row in rows]
+
+
+def add_change_request(db_file, order_id, new_value):
+    """File an address change request for staff approval."""
+    return change(
+        db_file,
+        "INSERT INTO change_requests (order_id, new_value) VALUES (?, ?)",
+        (order_id, new_value),
+    )
+
+
+def find_request(db_file, number):
+    """Find one change request by its number."""
+    return query_one(
+        db_file,
+        "SELECT * FROM change_requests WHERE number = ?",
+        (number,),
+    )
+
+
+def waiting_requests(db_file):
+    """Return all change requests waiting for staff."""
+    return query_all(
+        db_file,
+        "SELECT * FROM change_requests WHERE status = 'waiting' ORDER BY number",
+    )
+
+
+def approve_request(db_file, number):
+    """Approve a request and apply its new address exactly once."""
+    conn = sqlite3.connect(db_file)
+    conn.row_factory = sqlite3.Row
+
+    request = conn.execute(
+        "SELECT * FROM change_requests WHERE number = ?",
+        (number,),
+    ).fetchone()
+
+    if request is None:
+        conn.close()
+        return f"There is no request {number}."
+
+    if request["status"] == "approved":
+        conn.close()
+        return f"Request {number} is already approved."
+
+    if request["status"] == "rejected":
+        conn.close()
+        return f"Request {number} was rejected and cannot be approved."
+
+    conn.execute(
+        "UPDATE orders SET address = ? WHERE order_id = ?",
+        (request["new_value"], request["order_id"]),
+    )
+    conn.execute(
+        "UPDATE change_requests SET status = 'approved' WHERE number = ?",
+        (number,),
+    )
+
+    conn.commit()
+    conn.close()
+    return f"Request {number} approved."
+
+
+def reject_request(db_file, number):
+    """Reject a waiting request without changing the order."""
+    conn = sqlite3.connect(db_file)
+    conn.row_factory = sqlite3.Row
+
+    request = conn.execute(
+        "SELECT * FROM change_requests WHERE number = ?",
+        (number,),
+    ).fetchone()
+
+    if request is None:
+        conn.close()
+        return f"There is no request {number}."
+
+    if request["status"] == "approved":
+        conn.close()
+        return f"Request {number} is already approved."
+
+    if request["status"] == "rejected":
+        conn.close()
+        return f"Request {number} is already rejected."
+
+    conn.execute(
+        "UPDATE change_requests SET status = 'rejected' WHERE number = ?",
+        (number,),
+    )
+
+    conn.commit()
+    conn.close()
+    return f"Request {number} rejected."
+
+
+def all_orders(db_file):
+    """Return all orders as a list of dictionaries."""
+    return query_all(db_file, "SELECT * FROM orders ORDER BY order_id")
