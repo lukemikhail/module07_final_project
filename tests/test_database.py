@@ -13,6 +13,8 @@ from database import (
     find_product,
     find_request,
     reject_request,
+    restock,
+    status_report,
     waiting_requests,
 )
 
@@ -39,6 +41,7 @@ def test_find_product(db_file):
     product = find_product(db_file, "camping tent")
     assert product["price"] == 129.99
     assert product["stock"] == 8
+
 
 
 def test_missing_product(db_file):
@@ -88,3 +91,22 @@ def test_cannot_approve_rejected_request(db_file):
 
     assert "rejected" in result
     assert find_order(db_file, "C101")["address"] == "25 Palm Avenue"
+
+
+def test_status_report_counts_orders(db_file):
+    report = status_report(db_file)
+    assert report == [
+        {"status": "delivered", "orders": 1},
+        {"status": "processing", "orders": 2},
+        {"status": "shipped", "orders": 2},
+    ]
+
+
+def test_restock(db_file):
+    restock(db_file, "camping tent", 15)
+    assert find_product(db_file, "camping tent")["stock"] == 15
+
+
+def test_restock_leaves_other_products_unchanged(db_file):
+    restock(db_file, "camping tent", 15)
+    assert find_product(db_file, "hiking backpack")["stock"] == 12
