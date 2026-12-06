@@ -132,7 +132,7 @@ I used ChatGPT to help troubleshoot errors, understand parts of the code, and or
 
 ## 11. Video Demonstration
 
-[Watch the Coastal Outfitters Chatbot Demonstration](ADD-YOUTUBE-LINK-HERE)
+[Watch the Coastal Outfitters Chatbot Demonstration](https://youtu.be/FdjlsI4XonI)
 
 ## 12. How to Run the Project
 
