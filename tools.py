@@ -1,4 +1,3 @@
-
 # tools.py
 # Author: Luke Mikhail
 
@@ -41,10 +40,7 @@ def check_stock(db_file, name):
     else:
         availability = f"{product['stock']} in stock."
 
-    return (
-        f"{product['name']}: ${product['price']:.2f}. "
-        f"{availability}"
-    )
+    return f"{product['name']}: ${product['price']:.2f}. {availability}"
 
 
 def request_address_change(db_file, order_id, new_address):

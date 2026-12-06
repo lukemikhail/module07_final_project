@@ -1,4 +1,3 @@
-
 # database.py
 # Author: Luke Mikhail
 
@@ -168,8 +167,7 @@ def all_orders(db_file):
 def status_report(db_file):
     """Return how many orders have each status."""
     sql = (
-        "SELECT status, COUNT(*) AS orders "
-        "FROM orders GROUP BY status ORDER BY status"
+        "SELECT status, COUNT(*) AS orders FROM orders GROUP BY status ORDER BY status"
     )
     return query_all(db_file, sql)
 
@@ -182,3 +180,16 @@ def restock(db_file, name, stock):
         (stock, name),
     )
 
+
+def reset_database(db_file):
+    """Delete all existing tables and recreate the sample database."""
+    conn = sqlite3.connect(db_file)
+
+    conn.execute("DROP TABLE IF EXISTS change_requests")
+    conn.execute("DROP TABLE IF EXISTS products")
+    conn.execute("DROP TABLE IF EXISTS orders")
+
+    conn.commit()
+    conn.close()
+
+    create_tables(db_file)

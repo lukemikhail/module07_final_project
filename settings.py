@@ -1,4 +1,3 @@
-
 MODEL_NAME = "granite4.1:3b"
 
 INSTRUCTIONS = """

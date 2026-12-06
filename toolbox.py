@@ -1,4 +1,3 @@
-
 from tools import check_stock, look_up_order, request_address_change
 
 
@@ -18,12 +17,10 @@ class Toolbox:
                     "description": "Look up an order using its order ID.",
                     "parameters": {
                         "type": "object",
-                        "properties": {
-                            "order_id": {"type": "string"}
-                        },
-                        "required": ["order_id"]
-                    }
-                }
+                        "properties": {"order_id": {"type": "string"}},
+                        "required": ["order_id"],
+                    },
+                },
             },
             {
                 "type": "function",
@@ -32,12 +29,10 @@ class Toolbox:
                     "description": "Check the price and stock of a product.",
                     "parameters": {
                         "type": "object",
-                        "properties": {
-                            "name": {"type": "string"}
-                        },
-                        "required": ["name"]
-                    }
-                }
+                        "properties": {"name": {"type": "string"}},
+                        "required": ["name"],
+                    },
+                },
             },
             {
                 "type": "function",
@@ -48,12 +43,12 @@ class Toolbox:
                         "type": "object",
                         "properties": {
                             "order_id": {"type": "string"},
-                            "new_address": {"type": "string"}
+                            "new_address": {"type": "string"},
                         },
-                        "required": ["order_id", "new_address"]
-                    }
-                }
-            }
+                        "required": ["order_id", "new_address"],
+                    },
+                },
+            },
         ]
 
     def customer_said(self, value, history):
@@ -86,9 +81,8 @@ class Toolbox:
         start = None
 
         for index, message in enumerate(user_messages):
-            if (
-                "address" in message
-                and any(word in message for word in ["change", "update", "new"])
+            if "address" in message and any(
+                word in message for word in ["change", "update", "new"]
             ):
                 start = index
 
@@ -101,7 +95,9 @@ class Toolbox:
     def run(self, name, arguments, history):
         """Run a tool using information actually provided by the customer."""
         if not isinstance(arguments, dict):
-            return "I couldn't process that request. Please provide the information again."
+            return (
+                "I couldn't process that request. Please provide the information again."
+            )
 
         if name == "look_up_order":
             order_id = arguments.get("order_id", "")
@@ -129,10 +125,6 @@ class Toolbox:
             if not self.address_request_said(new_address, history):
                 return "Please provide the new shipping address."
 
-            return request_address_change(
-                self.db_file,
-                order_id,
-                new_address
-            )
+            return request_address_change(self.db_file, order_id, new_address)
 
         return "Sorry, I don't recognize that tool."

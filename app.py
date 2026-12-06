@@ -1,4 +1,3 @@
-
 import os
 
 import streamlit as st
@@ -53,15 +52,11 @@ with chat_tab:
     user_message = st.chat_input("Ask Sunny a question...")
 
     if user_message:
-        st.session_state.messages.append(
-            {"role": "user", "content": user_message}
-        )
+        st.session_state.messages.append({"role": "user", "content": user_message})
 
         response = st.session_state.bot.respond(user_message)
 
-        st.session_state.messages.append(
-            {"role": "assistant", "content": response}
-        )
+        st.session_state.messages.append({"role": "assistant", "content": response})
 
         st.rerun()
 
@@ -114,4 +109,3 @@ with staff_tab:
             restock(DB_FILE, selected_product, int(new_stock))
             st.success(f"Updated stock for {selected_product}.")
             st.rerun()
-

@@ -1,4 +1,3 @@
-
 from chatbot import SupportChatbot
 from database import approve_request, reject_request, waiting_requests
 from fallback_model import FallbackModel

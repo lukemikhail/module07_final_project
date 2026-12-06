@@ -1,4 +1,3 @@
-
 from chatbot import SupportChatbot
 
 
@@ -71,10 +70,7 @@ def test_normal_message_uses_model():
 
 
 def test_tool_request_runs_through_toolbox():
-    tool_decision = {
-        "tool": "look_up_order",
-        "arguments": {"order_id": "C100"}
-    }
+    tool_decision = {"tool": "look_up_order", "arguments": {"order_id": "C100"}}
 
     final_decision = {"text": "Order C100 has shipped."}
 
@@ -82,9 +78,7 @@ def test_tool_request_runs_through_toolbox():
 
     reply = bot.respond("Has order C100 shipped?")
 
-    assert tools.calls == [
-        ("look_up_order", {"order_id": "C100"})
-    ]
+    assert tools.calls == [("look_up_order", {"order_id": "C100"})]
     assert reply == "Order C100 has shipped."
 
 
@@ -106,10 +100,7 @@ def test_model_failure_returns_error_message():
 
 
 def test_tool_calls_stop_after_three_rounds():
-    decision = {
-        "tool": "look_up_order",
-        "arguments": {"order_id": "C100"}
-    }
+    decision = {"tool": "look_up_order", "arguments": {"order_id": "C100"}}
 
     bot, tools, _model = make_bot(decision)
 

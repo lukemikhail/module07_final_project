@@ -1,4 +1,3 @@
-
 import os
 import tempfile
 
@@ -48,9 +47,7 @@ def test_check_stock_missing_product(db_file):
 
 
 def test_request_address_change(db_file):
-    result = request_address_change(
-        db_file, "C101", "25 Palm Avenue, Tampa"
-    )
+    result = request_address_change(db_file, "C101", "25 Palm Avenue, Tampa")
     assert "submitted" in result
     assert "approve" in result.lower()
 
@@ -59,9 +56,7 @@ def test_request_address_change(db_file):
 
 
 def test_address_change_without_order_id(db_file):
-    result = request_address_change(
-        db_file, "", "25 Palm Avenue, Tampa"
-    )
+    result = request_address_change(db_file, "", "25 Palm Avenue, Tampa")
     assert "order ID" in result
 
     requests = query_all(db_file, "SELECT * FROM change_requests")
@@ -69,9 +64,7 @@ def test_address_change_without_order_id(db_file):
 
 
 def test_address_change_unknown_order(db_file):
-    result = request_address_change(
-        db_file, "C999", "25 Palm Avenue, Tampa"
-    )
+    result = request_address_change(db_file, "C999", "25 Palm Avenue, Tampa")
     assert "No request was filed" in result
 
     requests = query_all(db_file, "SELECT * FROM change_requests")

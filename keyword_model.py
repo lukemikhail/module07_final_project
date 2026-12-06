@@ -1,4 +1,3 @@
-
 import re
 
 
@@ -12,9 +11,7 @@ class KeywordModel:
             return {"text": last["content"]}
 
         user_messages = [
-            message["content"]
-            for message in history
-            if message["role"] == "user"
+            message["content"] for message in history if message["role"] == "user"
         ]
 
         text = last["content"].lower()
@@ -33,16 +30,14 @@ class KeywordModel:
             address_messages = user_messages[address_start:]
             address_conversation = " ".join(address_messages)
 
-            order_match = re.search(
-                r"\bC\d{3}\b", address_conversation, re.IGNORECASE
-            )
+            order_match = re.search(r"\bC\d{3}\b", address_conversation, re.IGNORECASE)
 
             address_match = re.search(
                 r"\b\d+\s+[\w .'-]+"
                 r"(?:Street|St|Road|Rd|Avenue|Ave|Lane|Ln|Drive|Dr|"
                 r"Boulevard|Blvd|Court|Ct|Way|Circle|Cir)\b",
                 address_conversation,
-                re.IGNORECASE
+                re.IGNORECASE,
             )
 
             if not order_match:
@@ -55,8 +50,8 @@ class KeywordModel:
                 "tool": "request_address_change",
                 "arguments": {
                     "order_id": order_match.group(0).upper(),
-                    "new_address": address_match.group(0).strip()
-                }
+                    "new_address": address_match.group(0).strip(),
+                },
             }
 
         conversation = " ".join(user_messages)
@@ -66,7 +61,7 @@ class KeywordModel:
             if order_match:
                 return {
                     "tool": "look_up_order",
-                    "arguments": {"order_id": order_match.group(0).upper()}
+                    "arguments": {"order_id": order_match.group(0).upper()},
                 }
 
             return {"text": "What is your order ID?"}
@@ -76,16 +71,13 @@ class KeywordModel:
             "hiking backpack",
             "sleeping bag",
             "camping stove",
-            "hiking boots"
+            "hiking boots",
         ]
 
         if any(word in text for word in ["stock", "price", "available"]):
             for product in products:
                 if product in conversation.lower():
-                    return {
-                        "tool": "check_stock",
-                        "arguments": {"name": product}
-                    }
+                    return {"tool": "check_stock", "arguments": {"name": product}}
 
             return {"text": "Which product would you like me to check?"}
 

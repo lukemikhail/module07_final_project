@@ -1,4 +1,3 @@
-
 import os
 import tempfile
 
@@ -41,7 +40,6 @@ def test_find_product(db_file):
     product = find_product(db_file, "camping tent")
     assert product["price"] == 129.99
     assert product["stock"] == 8
-
 
 
 def test_missing_product(db_file):
